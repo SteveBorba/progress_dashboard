@@ -1,16 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  User, 
-  ChevronRight, 
-  Filter, 
-  CheckCircle2, 
-  Circle, 
+import {
+  User,
+  ChevronRight,
+  Filter,
+  CheckCircle2,
+  Circle,
   AlertCircle,
   Search,
   BookOpen,
   LayoutDashboard,
   GraduationCap,
-  BookText,
+  Book,
   Lock
 } from 'lucide-react';
 
@@ -412,7 +412,7 @@ const App = () => {
               <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 mb-12">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
-                    <BookText size={20} />
+                    <Book size={20} />
                   </div>
                   <h3 className="text-xl font-bold text-slate-800">Skill Explanations & Examples</h3>
                 </div>
