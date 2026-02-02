@@ -1,17 +1,19 @@
-import React, { useState, useMemo } from 'react';
-import { 
-  User, 
-  ChevronRight, 
-  Filter, 
-  CheckCircle2, 
-  Circle, 
+import React, { useState, useMemo, useRef } from 'react';
+import {
+  User,
+  ChevronRight,
+  Filter,
+  CheckCircle2,
+  Circle,
   AlertCircle,
   Search,
   BookOpen,
   LayoutDashboard,
   GraduationCap,
-  BookText,
-  Lock
+  Book,
+  Lock,
+  Printer,
+  Files
 } from 'lucide-react';
 
 // --- SKILL DEFINITIONS ---
@@ -74,11 +76,17 @@ const SKILL_INFO = {
   "ey": { desc: "Vowel team making long /e/ or long /a/.", ex: "key, they" },
   "kn,wr,mb,gh,gu": { desc: "Silent letters and digraphs.", ex: "wrist, lamb, ghost, guess" },
   "suffix -age": { desc: "Suffix '-age' typically making the /ij/ sound.", ex: "package, luggage" },
-  "open syllables (a/CB,i/CV,o/CV,u/CV,e/CV)": { desc: "Vowel-Consonant-Vowel syllable division.", ex: "ba-by, ti-ger, ro-bot" }
+  "open syllables (a/CB,i/CV,o/CV,u/CV,e/CV)": { desc: "Vowel-Consonant-Vowel syllable division.", ex: "ba-by, ti-ger, ro-bot" },
+  "Letter Names (Phonogram Review)": { desc: "Assessment of letter name recognition for primary consonants (d, p, k, b, t, c).", ex: "Identifying d, p, k, b, t, c by name" },
+  "Letter Names 2 (Phonogram Review)": { desc: "Assessment of letter name recognition for additional consonants (v, z, f, s, g).", ex: "Identifying v, z, f, s, g by name" },
+  "Letter Sound Match (Dictation Review)": { desc: "Assessment of matching spoken letter sounds to written letters for primary consonants.", ex: "Matching /p/, /k/, /b/, /t/, /d/ to correct letters" },
+  "Letter Formation (Dictation Review)": { desc: "Assessment of correctly forming primary consonant letters when dictated.", ex: "Writing p, k, b, t, d from dictation" },
+  "Letter Sound Match 2 (Dictation Review)": { desc: "Assessment of matching spoken letter sounds to written letters for additional consonants.", ex: "Matching /v/, /z/, /f/, /s/, /g/ to correct letters" },
+  "Letter Formation 2 (Dictation Review)": { desc: "Assessment of correctly forming additional consonant letters when dictated.", ex: "Writing v, z, f, s, g from dictation" }
 };
 
 // --- DATA SOURCE ---
-const STUDENTS_DATA = [{"id": 3, "name": "Jewel Richardson", "teacher": "Liebling", "grade": "1", "tier": "Tier 2", "levels": {"SOUNDS SENSIBLE": {"pre": 60.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 4, "name": "Hendry Reyes", "teacher": "Liebling", "grade": "1", "tier": "Tier 2", "levels": {"SOUNDS SENSIBLE": {"pre": 67.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 5, "name": "Braylen Thompson", "teacher": "Liebling", "grade": "1", "tier": "Tier 2", "levels": {"SOUNDS SENSIBLE": {"pre": 62.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 6, "name": "Inaidia Zakers", "teacher": "Liebling", "grade": "1", "tier": "Tier 2", "levels": {"SOUNDS SENSIBLE": {"pre": 58.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 7, "name": "Londyn Knotts", "teacher": "Djamila", "grade": "1", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 33.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 8, "name": "Valerie Rodriguez", "teacher": "Djamila", "grade": "1", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 50.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 9, "name": "Ariella Diowarrasa", "teacher": "Djamila", "grade": "1", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 37.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 10, "name": "Ahsha Watkins", "teacher": "Djamila", "grade": "1", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 57.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 11, "name": "Carlos Batista- Tejada", "teacher": "Fridell", "grade": "2", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 47.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 12, "name": "Nila Rodriguez", "teacher": "Fridell", "grade": "2", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 60.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 13, "name": "Yaelin Payero", "teacher": "Fridell", "grade": "2", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 47.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 14, "name": "Aya Abdelbar", "teacher": "Fridell", "grade": "2", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 52.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 15, "name": "Zeus Estevez", "teacher": "Fridell", "grade": "2", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 67.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 16, "name": "Bryson Williams", "teacher": "Pasterczyk", "grade": "2", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 84.0, "post": 0.0, "skills": [{"name": "short a", "score": 95.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 17, "name": "Samantha Romano", "teacher": "Pasterczyk", "grade": "2", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 81.0, "post": 0.0, "skills": [{"name": "short a", "score": 85.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 18, "name": "Kyrie Campbell", "teacher": "Pasterczyk", "grade": "2", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 71.0, "post": 0.0, "skills": [{"name": "short a", "score": 100.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 19, "name": "Layla Ward", "teacher": "Pasterczyk", "grade": "2", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 58.0, "post": 0.0, "skills": [{"name": "short a", "score": 85.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 20, "name": "Lina Musaed (ENL)*", "teacher": "Yu", "grade": "2", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 75.0, "post": 0.0, "skills": [{"name": "short a", "score": 95.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 21, "name": "Layla Hadwan (ENL)*", "teacher": "Yu", "grade": "2", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 0.0, "post": 0.0, "skills": [{"name": "short a", "score": 95.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 22, "name": "Makhtar Gaye (ENL)*", "teacher": "Yu", "grade": "2", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 66.0, "post": 0.0, "skills": [{"name": "short a", "score": 90.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 23, "name": "Eman Alshaary", "teacher": "Yu", "grade": "2", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 68.0, "post": 0.0, "skills": [{"name": "short a", "score": 95.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 24, "name": "Liam Martinez", "teacher": "Patino", "grade": "3", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 74.0, "post": 0.0, "skills": [{"name": "short a", "score": 95.0}, {"name": "short i", "score": 95.0}, {"name": "short o", "score": 100.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 25, "name": "Thalia Langley", "teacher": "Patino", "grade": "3", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 57.0, "post": 0.0, "skills": [{"name": "short a", "score": 100.0}, {"name": "short i", "score": 95.0}, {"name": "short o", "score": 95.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 26, "name": "Somoud Hadwan", "teacher": "Patino", "grade": "3", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 69.0, "post": 0.0, "skills": [{"name": "short a", "score": 100.0}, {"name": "short i", "score": 100.0}, {"name": "short o", "score": 95.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 27, "name": "Carmelo Alvarez", "teacher": "Patino", "grade": "3", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 43.0, "post": 0.0, "skills": [{"name": "short a", "score": 90.0}, {"name": "short i", "score": 90.0}, {"name": "short o", "score": 80.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 28, "name": "Shayla Morgan", "teacher": "Patino", "grade": "3", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 37.0, "post": 0.0, "skills": [{"name": "short a", "score": 70.0}, {"name": "short i", "score": 60.0}, {"name": "short o", "score": 20.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 29, "name": "Hildany Villar-Rodriguez", "teacher": "Borba", "grade": "3", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 66.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 100.0}, {"name": "al", "score": 100.0}, {"name": "wa", "score": 85.0}, {"name": "qu", "score": 95.0}, {"name": "ck", "score": 100.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 30, "name": "Milagro Martinez", "teacher": "Rodriguez", "grade": "3", "tier": "Tier 2", "levels": {"LEVEL 3": {"pre": 76.0, "post": 0.0, "skills": [{"name": "open syllables (so,he,fly)", "score": 100.0}, {"name": "exceptions (ild,old,ind,ost,oll)", "score": 100.0}, {"name": "ay", "score": 95.0}, {"name": "-ed", "score": 0.0}, {"name": "suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less", "score": 0.0}, {"name": "twin-consonant syllable division", "score": 0.0}, {"name": "non-twin- consonant syllable division", "score": 0.0}, {"name": "ou", "score": 0.0}, {"name": "prefix a-", "score": 0.0}]}}}, {"id": 31, "name": "Brielle Williams", "teacher": "Cooper", "grade": "3", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 13.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 60.0}, {"name": "al", "score": 80.0}, {"name": "wa", "score": 70.0}, {"name": "qu", "score": 80.0}, {"name": "ck", "score": 0.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 32, "name": "Gabrielle Mathias", "teacher": "Cooper", "grade": "3", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 67.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 90.0}, {"name": "al", "score": 80.0}, {"name": "wa", "score": 85.0}, {"name": "qu", "score": 95.0}, {"name": "ck", "score": 0.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 33, "name": "Austin Jimenez", "teacher": "Cooper", "grade": "3", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 82.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 95.0}, {"name": "al", "score": 100.0}, {"name": "wa", "score": 100.0}, {"name": "qu", "score": 95.0}, {"name": "ck", "score": 0.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 34, "name": "Julius Henry", "teacher": "Cooper", "grade": "3", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 82.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 90.0}, {"name": "al", "score": 90.0}, {"name": "wa", "score": 85.0}, {"name": "qu", "score": 85.0}, {"name": "ck", "score": 0.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 35, "name": "Abdoul Diarra", "teacher": "Jones", "grade": "3", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 23.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 36, "name": "Endj Salvador", "teacher": "Jones", "grade": "4", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 23.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 37, "name": "Emily Santos", "teacher": "Jones", "grade": "4", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 30.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 38, "name": "Aseel Abdelbar (ENL)", "teacher": "Heathwood", "grade": "4", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 23.0, "post": 0.0, "skills": [{"name": "short a", "score": 0.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 39, "name": "Jaron Livingston Jr.", "teacher": "Heathwood", "grade": "4", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 66.0, "post": 0.0, "skills": [{"name": "short a", "score": 0.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 40, "name": "Ilary Martinez", "teacher": "Heathwood", "grade": "4", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 59.0, "post": 0.0, "skills": [{"name": "short a", "score": 0.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}, {"id": 41, "name": "Jory Shaker", "teacher": "Rodriguez", "grade": "4", "tier": "Tier 2", "levels": {"LEVEL 3": {"pre": 73.0, "post": 0.0, "skills": [{"name": "open syllables (so,he,fly)", "score": 100.0}, {"name": "exceptions (ild,old,ind,ost,oll)", "score": 95.0}, {"name": "ay", "score": 100.0}, {"name": "-ed", "score": 0.0}, {"name": "suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less", "score": 0.0}, {"name": "twin-consonant syllable division", "score": 0.0}, {"name": "non-twin- consonant syllable division", "score": 0.0}, {"name": "ou", "score": 0.0}, {"name": "prefix a-", "score": 0.0}]}}}, {"id": 42, "name": "Jace Bullock", "teacher": "Borba", "grade": "4", "tier": "Tier 3", "levels": {"LEVEL 2": {"pre": 71.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 95.0}, {"name": "al", "score": 100.0}, {"name": "wa", "score": 90.0}, {"name": "qu", "score": 70.0}, {"name": "ck", "score": 0.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 43, "name": "Anuel Laboy", "teacher": "Borba", "grade": "4", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 66.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 95.0}, {"name": "al", "score": 95.0}, {"name": "wa", "score": 100.0}, {"name": "qu", "score": 100.0}, {"name": "ck", "score": 100.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 44, "name": "Keren Kisbedo", "teacher": "Borba", "grade": "5", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 83.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 100.0}, {"name": "al", "score": 100.0}, {"name": "wa", "score": 100.0}, {"name": "qu", "score": 100.0}, {"name": "ck", "score": 100.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 45, "name": "Thalia Fils-Aime", "teacher": "Borba", "grade": "5", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 27.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 95.0}, {"name": "al", "score": 80.0}, {"name": "wa", "score": 90.0}, {"name": "qu", "score": 0.0}, {"name": "ck", "score": 90.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 46, "name": "Ayvah Font Martin", "teacher": "Borba", "grade": "5", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 88.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 100.0}, {"name": "al", "score": 0.0}, {"name": "wa", "score": 0.0}, {"name": "qu", "score": 90.0}, {"name": "ck", "score": 0.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 47, "name": "Grendaly Marte-Vargas", "teacher": "Jones", "grade": "5", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 22.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 48, "name": "Emily Mora-Espinoza", "teacher": "Jones", "grade": "5", "tier": "Tier 3", "levels": {"SOUNDS SENSIBLE": {"pre": 28.0, "post": 0.0, "skills": [{"name": "Consonants", "score": 0}, {"name": "Short a", "score": 0}]}}}, {"id": 49, "name": "Tyriq Austin", "teacher": "Cooper", "grade": "5", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 30.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 70.0}, {"name": "al", "score": 80.0}, {"name": "wa", "score": 90.0}, {"name": "qu", "score": 100.0}, {"name": "ck", "score": 0.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 50, "name": "Emily Fabien", "teacher": "Cooper", "grade": "5", "tier": "Tier 2", "levels": {"LEVEL 2": {"pre": 95.0, "post": 0.0, "skills": [{"name": "ff,ll,ss", "score": 95.0}, {"name": "al", "score": 100.0}, {"name": "wa", "score": 100.0}, {"name": "qu", "score": 100.0}, {"name": "ck", "score": 0.0}, {"name": "tch", "score": 0.0}, {"name": "a-e,i-e,o-e,u-e,e-e", "score": 0.0}, {"name": "Vowel-se", "score": 0.0}]}}}, {"id": 51, "name": "Mentor Laurent Jr.", "teacher": "Rodriguez", "grade": "5", "tier": "Tier 2", "levels": {"LEVEL 3": {"pre": 66.0, "post": 0.0, "skills": [{"name": "open syllables (so,he,fly)", "score": 100.0}, {"name": "exceptions (ild,old,ind,ost,oll)", "score": 100.0}, {"name": "ay", "score": 95.0}, {"name": "-ed", "score": 0.0}, {"name": "suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less", "score": 0.0}, {"name": "twin-consonant syllable division", "score": 0.0}, {"name": "non-twin- consonant syllable division", "score": 0.0}, {"name": "ou", "score": 0.0}, {"name": "prefix a-", "score": 0.0}]}}}, {"id": 52, "name": "Tori Mitchell", "teacher": "Rodriguez", "grade": "5", "tier": "Tier 2", "levels": {"LEVEL 3": {"pre": 87.0, "post": 0.0, "skills": [{"name": "open syllables (so,he,fly)", "score": 100.0}, {"name": "exceptions (ild,old,ind,ost,oll)", "score": 100.0}, {"name": "ay", "score": 100.0}, {"name": "-ed", "score": 0.0}, {"name": "suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less", "score": 0.0}, {"name": "twin-consonant syllable division", "score": 0.0}, {"name": "non-twin- consonant syllable division", "score": 0.0}, {"name": "ou", "score": 0.0}, {"name": "prefix a-", "score": 0.0}]}}}, {"id": 53, "name": "Aelis Rivera", "teacher": "Rodriguez", "grade": "5", "tier": "Tier 2", "levels": {"LEVEL 3": {"pre": 78.0, "post": 0.0, "skills": [{"name": "open syllables (so,he,fly)", "score": 100.0}, {"name": "exceptions (ild,old,ind,ost,oll)", "score": 95.0}, {"name": "ay", "score": 100.0}, {"name": "-ed", "score": 0.0}, {"name": "suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less", "score": 0.0}, {"name": "twin-consonant syllable division", "score": 0.0}, {"name": "non-twin- consonant syllable division", "score": 0.0}, {"name": "ou", "score": 0.0}, {"name": "prefix a-", "score": 0.0}]}}}, {"id": 54, "name": "Carlos Villoch Jr.", "teacher": "Heathwood", "grade": "5", "tier": "Tier 3", "levels": {"LEVEL 1": {"pre": 67.0, "post": 0.0, "skills": [{"name": "short a", "score": 0.0}, {"name": "short i", "score": 0.0}, {"name": "short o", "score": 0.0}, {"name": "short u", "score": 0.0}, {"name": "short e", "score": 0.0}, {"name": "sh", "score": 0.0}, {"name": "ch", "score": 0.0}, {"name": "th", "score": 0.0}, {"name": "wh", "score": 0.0}, {"name": "ang,ing,ong,ung", "score": 0.0}, {"name": "ank,ink,onk,unk", "score": 0.0}, {"name": "close syllables", "score": 0.0}]}}}];
+const STUDENTS_DATA = [{"id":3,"name":"Jewel Richardson","teacher":"Liebling","grade":"1","tier":"Tier 2","levels":{"SOUNDS SENSIBLE":{"pre":60,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":4,"name":"Hendry Reyes","teacher":"Liebling","grade":"1","tier":"Tier 2","levels":{"SOUNDS SENSIBLE":{"pre":67,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":5,"name":"Braylen Thompson","teacher":"Liebling","grade":"1","tier":"Tier 2","levels":{"SOUNDS SENSIBLE":{"pre":62,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":6,"name":"Inaidia Zakers","teacher":"Liebling","grade":"1","tier":"Tier 2","levels":{"SOUNDS SENSIBLE":{"pre":58,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":92},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":7,"name":"Londyn Knotts","teacher":"Djamila","grade":"1","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":33,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0}]}}},{"id":8,"name":"Valerie Rodriguez","teacher":"Djamila","grade":"1","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":50,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0}]}}},{"id":9,"name":"Ariella Diowarrasa","teacher":"Djamila","grade":"1","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":37,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0}]}}},{"id":10,"name":"Ahsha Watkins","teacher":"Djamila","grade":"1","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":57,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0}]}}},{"id":11,"name":"Carlos Batista- Tejada","teacher":"Fridell","grade":"2","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":47,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":83},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":12,"name":"Nila Rodriguez","teacher":"Fridell","grade":"2","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":60,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":92},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":13,"name":"Yaelin Payero","teacher":"Fridell","grade":"2","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":47,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":67},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":14,"name":"Aya Abdelbar","teacher":"Fridell","grade":"2","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":52,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":15,"name":"Zeus Estevez","teacher":"Fridell","grade":"2","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":67,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":16,"name":"Bryson Williams","teacher":"Pasterczyk","grade":"2","tier":"Tier 3","levels":{"LEVEL 1":{"pre":84,"post":0,"skills":[{"name":"short a","score":95},{"name":"short i","score":0},{"name":"short o","score":0},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":17,"name":"Samantha Romano","teacher":"Pasterczyk","grade":"2","tier":"Tier 3","levels":{"LEVEL 1":{"pre":81,"post":0,"skills":[{"name":"short a","score":85},{"name":"short i","score":95},{"name":"short o","score":100},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":18,"name":"Kyrie Campbell","teacher":"Pasterczyk","grade":"2","tier":"Tier 3","levels":{"LEVEL 1":{"pre":71,"post":0,"skills":[{"name":"short a","score":100},{"name":"short i","score":0},{"name":"short o","score":95},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":19,"name":"Layla Ward","teacher":"Pasterczyk","grade":"2","tier":"Tier 3","levels":{"LEVEL 1":{"pre":58,"post":0,"skills":[{"name":"short a","score":85},{"name":"short i","score":80},{"name":"short o","score":90},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":20,"name":"Lina Musaed (ENL)*","teacher":"Yu","grade":"2","tier":"Tier 3","levels":{"LEVEL 1":{"pre":75,"post":0,"skills":[{"name":"short a","score":95},{"name":"short i","score":0},{"name":"short o","score":0},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":21,"name":"Layla Hadwan (ENL)*","teacher":"Yu","grade":"2","tier":"Tier 3","levels":{"LEVEL 1":{"pre":0,"post":0,"skills":[{"name":"short a","score":95},{"name":"short i","score":0},{"name":"short o","score":0},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":22,"name":"Makhtar Gaye (ENL)*","teacher":"Yu","grade":"2","tier":"Tier 3","levels":{"LEVEL 1":{"pre":66,"post":0,"skills":[{"name":"short a","score":90},{"name":"short i","score":0},{"name":"short o","score":0},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":23,"name":"Eman Alshaary","teacher":"Yu","grade":"2","tier":"Tier 3","levels":{"LEVEL 1":{"pre":68,"post":0,"skills":[{"name":"short a","score":95},{"name":"short i","score":0},{"name":"short o","score":0},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":24,"name":"Liam Martinez","teacher":"Patino","grade":"3","tier":"Tier 3","levels":{"LEVEL 1":{"pre":74,"post":0,"skills":[{"name":"short a","score":95},{"name":"short i","score":95},{"name":"short o","score":100},{"name":"short u","score":100},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":25,"name":"Thalia Langley","teacher":"Patino","grade":"3","tier":"Tier 3","levels":{"LEVEL 1":{"pre":57,"post":0,"skills":[{"name":"short a","score":100},{"name":"short i","score":95},{"name":"short o","score":95},{"name":"short u","score":100},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":26,"name":"Somoud Hadwan","teacher":"Patino","grade":"3","tier":"Tier 3","levels":{"LEVEL 1":{"pre":69,"post":0,"skills":[{"name":"short a","score":100},{"name":"short i","score":100},{"name":"short o","score":95},{"name":"short u","score":95},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":27,"name":"Carmelo Alvarez","teacher":"Patino","grade":"3","tier":"Tier 3","levels":{"LEVEL 1":{"pre":43,"post":0,"skills":[{"name":"short a","score":90},{"name":"short i","score":90},{"name":"short o","score":80},{"name":"short u","score":95},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":28,"name":"Shayla Morgan","teacher":"Patino","grade":"3","tier":"Tier 3","levels":{"LEVEL 1":{"pre":37,"post":0,"skills":[{"name":"short a","score":70},{"name":"short i","score":60},{"name":"short o","score":20},{"name":"short u","score":60},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":29,"name":"Hildany Villar-Rodriguez","teacher":"Borba","grade":"3","tier":"Tier 2","levels":{"LEVEL 2":{"pre":66,"post":0,"skills":[{"name":"ff,ll,ss","score":100},{"name":"al","score":100},{"name":"wa","score":85},{"name":"qu","score":95},{"name":"ck","score":100},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":30,"name":"Milagro Martinez","teacher":"Rodriguez","grade":"3","tier":"Tier 2","levels":{"LEVEL 3":{"pre":76,"post":0,"skills":[{"name":"open syllables (so,he,fly)","score":100},{"name":"exceptions (ild,old,ind,ost,oll)","score":100},{"name":"ay","score":95},{"name":"#NAME?","score":85},{"name":"suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less","score":90},{"name":"twin-consonant syllable division","score":0},{"name":"non-twin- consonant syllable division","score":0},{"name":"ou","score":0},{"name":"prefix a-","score":0}]}}},{"id":31,"name":"Brielle Williams","teacher":"Cooper","grade":"3","tier":"Tier 2","levels":{"LEVEL 2":{"pre":13,"post":0,"skills":[{"name":"ff,ll,ss","score":60},{"name":"al","score":80},{"name":"wa","score":70},{"name":"qu","score":80},{"name":"ck","score":0},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":32,"name":"Gabrielle Mathias","teacher":"Cooper","grade":"3","tier":"Tier 2","levels":{"LEVEL 2":{"pre":67,"post":0,"skills":[{"name":"ff,ll,ss","score":90},{"name":"al","score":80},{"name":"wa","score":85},{"name":"qu","score":95},{"name":"ck","score":100},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":33,"name":"Austin Jimenez","teacher":"Cooper","grade":"3","tier":"Tier 2","levels":{"LEVEL 2":{"pre":82,"post":0,"skills":[{"name":"ff,ll,ss","score":95},{"name":"al","score":100},{"name":"wa","score":100},{"name":"qu","score":95},{"name":"ck","score":100},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":34,"name":"Julius Henry","teacher":"Cooper","grade":"3","tier":"Tier 2","levels":{"LEVEL 2":{"pre":82,"post":0,"skills":[{"name":"ff,ll,ss","score":90},{"name":"al","score":90},{"name":"wa","score":85},{"name":"qu","score":85},{"name":"ck","score":100},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":35,"name":"Abdoul Diarra","teacher":"Jones","grade":"3","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":23,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":80},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":36,"name":"Endj Salvador","teacher":"Jones","grade":"4","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":23,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":37,"name":"Emily Santos","teacher":"Jones","grade":"4","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":30,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":38,"name":"Aseel Abdelbar (ENL)","teacher":"Heathwood","grade":"4","tier":"Tier 3","levels":{"LEVEL 1":{"pre":23,"post":0,"skills":[{"name":"short a","score":0},{"name":"short i","score":0},{"name":"short o","score":0},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":39,"name":"Jaron Livingston Jr.","teacher":"Heathwood","grade":"4","tier":"Tier 3","levels":{"LEVEL 1":{"pre":66,"post":0,"skills":[{"name":"short a","score":0},{"name":"short i","score":0},{"name":"short o","score":0},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":40,"name":"Ilary Martinez","teacher":"Heathwood","grade":"4","tier":"Tier 3","levels":{"LEVEL 1":{"pre":59,"post":0,"skills":[{"name":"short a","score":0},{"name":"short i","score":0},{"name":"short o","score":0},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}},{"id":41,"name":"Jory Shaker","teacher":"Rodriguez","grade":"4","tier":"Tier 2","levels":{"LEVEL 3":{"pre":73,"post":0,"skills":[{"name":"open syllables (so,he,fly)","score":100},{"name":"exceptions (ild,old,ind,ost,oll)","score":95},{"name":"ay","score":100},{"name":"#NAME?","score":80},{"name":"suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less","score":90},{"name":"twin-consonant syllable division","score":0},{"name":"non-twin- consonant syllable division","score":0},{"name":"ou","score":0},{"name":"prefix a-","score":0}]}}},{"id":42,"name":"Jace Bullock","teacher":"Borba","grade":"4","tier":"Tier 3","levels":{"LEVEL 2":{"pre":71,"post":0,"skills":[{"name":"ff,ll,ss","score":95},{"name":"al","score":100},{"name":"wa","score":90},{"name":"qu","score":70},{"name":"ck","score":0},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":43,"name":"Anuel Laboy","teacher":"Borba","grade":"4","tier":"Tier 2","levels":{"LEVEL 2":{"pre":66,"post":0,"skills":[{"name":"ff,ll,ss","score":95},{"name":"al","score":95},{"name":"wa","score":100},{"name":"qu","score":100},{"name":"ck","score":100},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":44,"name":"Keren Kisbedo","teacher":"Borba","grade":"5","tier":"Tier 2","levels":{"LEVEL 2":{"pre":83,"post":0,"skills":[{"name":"ff,ll,ss","score":100},{"name":"al","score":100},{"name":"wa","score":100},{"name":"qu","score":100},{"name":"ck","score":100},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":45,"name":"Thalia Fils-Aime","teacher":"Borba","grade":"5","tier":"Tier 2","levels":{"LEVEL 2":{"pre":27,"post":0,"skills":[{"name":"ff,ll,ss","score":95},{"name":"al","score":80},{"name":"wa","score":90},{"name":"qu","score":0},{"name":"ck","score":90},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":46,"name":"Ayvah Font Martin","teacher":"Borba","grade":"5","tier":"Tier 2","levels":{"LEVEL 2":{"pre":88,"post":0,"skills":[{"name":"ff,ll,ss","score":100},{"name":"al","score":0},{"name":"wa","score":0},{"name":"qu","score":90},{"name":"ck","score":0},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":47,"name":"Grendaly Marte-Vargas","teacher":"Jones","grade":"5","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":22,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":100},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":48,"name":"Emily Mora-Espinoza","teacher":"Jones","grade":"5","tier":"Tier 3","levels":{"SOUNDS SENSIBLE":{"pre":28,"post":0,"skills":[{"name":"Consonants","score":0},{"name":"Short a","score":0},{"name":"Letter Names (Phonogram Review)","score":100},{"name":"Letter Names 2 (Phonogram Review)","score":90},{"name":"Letter Sound Match (Dictation Review)","score":100},{"name":"Letter Formation (Dictation Review)","score":100},{"name":"Letter Sound Match 2 (Dictation Review)","score":100},{"name":"Letter Formation 2 (Dictation Review)","score":100}]}}},{"id":49,"name":"Tyriq Austin","teacher":"Cooper","grade":"5","tier":"Tier 2","levels":{"LEVEL 2":{"pre":30,"post":0,"skills":[{"name":"ff,ll,ss","score":70},{"name":"al","score":80},{"name":"wa","score":90},{"name":"qu","score":100},{"name":"ck","score":90},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":50,"name":"Emily Fabien","teacher":"Cooper","grade":"5","tier":"Tier 2","levels":{"LEVEL 2":{"pre":95,"post":0,"skills":[{"name":"ff,ll,ss","score":95},{"name":"al","score":100},{"name":"wa","score":100},{"name":"qu","score":100},{"name":"ck","score":100},{"name":"tch","score":0},{"name":"a-e,i-e,o-e,u-e,e-e","score":0},{"name":"Vowel-se","score":0}]}}},{"id":51,"name":"Mentor Laurent Jr.","teacher":"Rodriguez","grade":"5","tier":"Tier 2","levels":{"LEVEL 3":{"pre":66,"post":0,"skills":[{"name":"open syllables (so,he,fly)","score":100},{"name":"exceptions (ild,old,ind,ost,oll)","score":100},{"name":"ay","score":95},{"name":"#NAME?","score":85},{"name":"suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less","score":85},{"name":"twin-consonant syllable division","score":0},{"name":"non-twin- consonant syllable division","score":0},{"name":"ou","score":0},{"name":"prefix a-","score":0}]}}},{"id":52,"name":"Tori Mitchell","teacher":"Rodriguez","grade":"5","tier":"Tier 2","levels":{"LEVEL 3":{"pre":87,"post":0,"skills":[{"name":"open syllables (so,he,fly)","score":100},{"name":"exceptions (ild,old,ind,ost,oll)","score":100},{"name":"ay","score":100},{"name":"#NAME?","score":90},{"name":"suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less","score":90},{"name":"twin-consonant syllable division","score":0},{"name":"non-twin- consonant syllable division","score":0},{"name":"ou","score":0},{"name":"prefix a-","score":0}]}}},{"id":53,"name":"Aelis Rivera","teacher":"Rodriguez","grade":"5","tier":"Tier 2","levels":{"LEVEL 3":{"pre":78,"post":0,"skills":[{"name":"open syllables (so,he,fly)","score":100},{"name":"exceptions (ild,old,ind,ost,oll)","score":95},{"name":"ay","score":100},{"name":"#NAME?","score":100},{"name":"suffixes -s,-es,-ing,-er,-est,-en,-ish, -ly,-y,-ful,-ness, -less","score":95},{"name":"twin-consonant syllable division","score":0},{"name":"non-twin- consonant syllable division","score":0},{"name":"ou","score":0},{"name":"prefix a-","score":0}]}}},{"id":54,"name":"Carlos Villoch Jr.","teacher":"Heathwood","grade":"5","tier":"Tier 3","levels":{"LEVEL 1":{"pre":67,"post":0,"skills":[{"name":"short a","score":0},{"name":"short i","score":0},{"name":"short o","score":0},{"name":"short u","score":0},{"name":"short e","score":0},{"name":"sh","score":0},{"name":"ch","score":0},{"name":"th","score":0},{"name":"wh","score":0},{"name":"ang,ing,ong,ung","score":0},{"name":"ank,ink,onk,unk","score":0},{"name":"close syllables","score":0}]}}}];
 
 const App = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -86,6 +94,291 @@ const App = () => {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterTeacher, setFilterTeacher] = useState('All');
+  const reportRef = useRef(null);
+
+  // --- PRINT FUNCTION ---
+  const handlePrint = () => {
+    if (!selectedStudent || !reportRef.current) return;
+
+    const printContent = reportRef.current.innerHTML;
+    const printWindow = window.open('', '_blank');
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Progress Report - ${selectedStudent.name}</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+          @media print {
+            body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .page-break { page-break-before: always; }
+          }
+          body { font-family: system-ui, -apple-system, sans-serif; padding: 20px; background: white; }
+        </style>
+      </head>
+      <body>
+        <div class="max-w-4xl mx-auto">
+          ${printContent}
+        </div>
+        <script>
+          setTimeout(() => { window.print(); window.close(); }, 500);
+        </script>
+      </body>
+      </html>
+    `);
+    printWindow.document.close();
+  };
+
+  // --- PRINT ALL REPORTS FUNCTION ---
+  const handlePrintAll = () => {
+    if (filteredStudents.length === 0) return;
+
+    const printWindow = window.open('', '_blank');
+
+    // Generate report HTML for each student
+    const generateStudentReport = (student, isFirst) => {
+      // Get glossary skills for this student
+      const studentGlossarySkills = [];
+      const skillSet = new Set();
+      Object.values(student.levels).forEach(level => {
+        level.skills.forEach(skill => skillSet.add(skill.name));
+      });
+      Array.from(skillSet).sort().forEach(skillName => {
+        if (SKILL_INFO[skillName]) {
+          studentGlossarySkills.push({ name: skillName, info: SKILL_INFO[skillName] });
+        }
+      });
+
+      return `
+        <div class="${isFirst ? '' : 'page-break'}">
+          <!-- Header -->
+          <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/60 mb-8 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+              <div>
+                <div class="flex items-center gap-2 text-blue-600 font-bold text-xs uppercase tracking-widest mb-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  Student Profile
+                </div>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight mb-2">${student.name}</h1>
+                <div class="flex flex-wrap gap-3">
+                  <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold uppercase rounded-full border border-slate-200">
+                    Grade ${student.grade || '?'}
+                  </span>
+                  <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold uppercase rounded-full border border-slate-200">
+                    ${student.tier || 'No Tier'}
+                  </span>
+                  <span class="px-3 py-1 bg-blue-50 text-blue-600 text-xs font-bold uppercase rounded-full border border-blue-100">
+                    Teacher: ${student.teacher}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <div class="text-right">
+                  <div class="text-sm font-medium text-slate-500">Active Levels</div>
+                  <div class="text-2xl font-bold text-slate-800">${Object.keys(student.levels).length}</div>
+                </div>
+                <div class="w-px h-10 bg-slate-200"></div>
+                <div class="text-right">
+                  <div class="text-sm font-medium text-slate-500">Total Skills</div>
+                  <div class="text-2xl font-bold text-slate-800">
+                    ${Object.values(student.levels).reduce((acc, lvl) => acc + lvl.skills.length, 0)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- About This Progress Report Section -->
+          <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/60 mb-8">
+            <h3 class="text-xl font-bold text-slate-800 mb-6">About This Progress Report</h3>
+
+            <div class="space-y-6">
+              <div>
+                <h4 class="font-bold text-slate-700 mb-2">Program Overview</h4>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  Your child participates in <strong>S.P.I.R.E.</strong> (Specialized Program Individualizing Reading Excellence), an intensive, multisensory reading intervention. This research-based program follows the "Science of Reading" to build strong literacy foundations. Instruction is explicit and systematic, teaching skills in a specific order from simple to complex. Our sessions follow a 10-step lesson plan targeting phonological awareness, phonics, fluency, vocabulary, and comprehension.
+                </p>
+              </div>
+
+              <div>
+                <h4 class="font-bold text-slate-700 mb-2">Assessment Measures</h4>
+                <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                  This report tracks mastery of specific reading concepts through two methods:
+                </p>
+                <ol class="list-decimal list-inside text-sm text-slate-600 space-y-2 ml-2">
+                  <li><strong>Pre- and Post-Tests:</strong> Comprehensive assessments measuring growth over time across multiple skills.</li>
+                  <li><strong>Skill Concept Assessments:</strong> Frequent checks after teaching specific concepts (like a vowel sound) to ensure mastery before advancing.</li>
+                </ol>
+              </div>
+
+              <div>
+                <h4 class="font-bold text-slate-700 mb-2">Performance Benchmarks</h4>
+                <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                  The "Average of Skill Concept Assessments" indicates current mastery levels for taught concepts.
+                </p>
+                <div class="space-y-2 ml-2">
+                  <div class="flex items-start gap-2">
+                    <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded">80-100%</span>
+                    <span class="text-sm text-slate-600"><strong>Meeting Expectations</strong> (Demonstrates strong understanding; can apply concepts independently)</span>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="inline-block px-2 py-0.5 bg-orange-100 text-orange-700 text-xs font-bold rounded">60-79%</span>
+                    <span class="text-sm text-slate-600"><strong>Partially Meeting Expectations</strong> (Developing understanding; needs additional practice to apply concepts consistently)</span>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="inline-block px-2 py-0.5 bg-red-100 text-red-700 text-xs font-bold rounded">0-59%</span>
+                    <span class="text-sm text-slate-600"><strong>Not Meeting Expectations</strong> (Has not yet demonstrated mastery; requires continued intensive intervention)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Level Cards -->
+          <div class="space-y-8 mb-12">
+            ${Object.entries(student.levels).map(([levelName, levelData]) => `
+              <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+
+                <!-- Card Header -->
+                <div class="bg-slate-50/50 border-b border-slate-200 p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div class="flex items-center gap-3">
+                    <div class="p-2 bg-white rounded-lg border border-slate-200 shadow-sm text-blue-600">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800">${levelName}</h3>
+                  </div>
+
+                  <!-- Pre/Post Scores -->
+                  <div class="flex gap-4 w-full sm:w-auto">
+                    <div class="flex-1 sm:flex-none flex flex-col items-center bg-white px-5 py-2 rounded-xl border border-slate-200 shadow-sm">
+                      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Pre-Test</span>
+                      <div class="text-xl font-black ${levelData.pre > 0 ? 'text-slate-800' : 'text-slate-300'}">
+                        ${levelData.pre > 0 ? `${levelData.pre}%` : '—'}
+                      </div>
+                    </div>
+                    <div class="flex-1 sm:flex-none flex flex-col items-center bg-white px-5 py-2 rounded-xl border border-slate-200 shadow-sm">
+                      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Post-Test</span>
+                      <div class="text-xl font-black ${levelData.post > 0 ? 'text-emerald-600' : 'text-slate-300'}">
+                        ${levelData.post > 0 ? `${levelData.post}%` : '—'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Skills Grid -->
+                <div class="p-6">
+                  <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Skill Mastery Checklist</h4>
+                  ${levelData.skills.length === 0 ? `
+                    <div class="text-sm text-slate-400 italic">No specific skills recorded for this level.</div>
+                  ` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                      ${levelData.skills.map((skill) => {
+                        const isMastered = skill.score >= 80;
+                        const isInProgress = skill.score > 0 && skill.score < 80;
+
+                        return `
+                          <div
+                            class="flex items-center justify-between p-3 rounded-lg border transition-all ${
+                              isMastered
+                                ? 'bg-emerald-50/50 border-emerald-100'
+                                : isInProgress
+                                  ? 'bg-orange-50/50 border-orange-100'
+                                  : 'bg-white border-slate-100'
+                            }"
+                          >
+                            <div class="flex items-center gap-3 overflow-hidden">
+                              ${isMastered ? `
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="rgb(209, 250, 229)" stroke="rgb(34, 197, 94)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                              ` : isInProgress ? `
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(251, 146, 60)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                              ` : `
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(226, 232, 240)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="12" cy="12" r="10"/></svg>
+                              `}
+                              <span class="text-sm font-medium truncate ${
+                                isMastered ? 'text-emerald-900' : isInProgress ? 'text-orange-900' : 'text-slate-500'
+                              }">
+                                ${skill.name}
+                              </span>
+                            </div>
+
+                            ${skill.score > 0 ? `
+                              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
+                                isMastered ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'
+                              }">
+                                ${skill.score}%
+                              </span>
+                            ` : ''}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  `}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Glossary Section -->
+          ${studentGlossarySkills.length > 0 ? `
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 mb-12">
+              <div class="flex items-center gap-3 mb-6">
+                <div class="p-2 bg-blue-50 rounded-lg text-blue-600">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800">Skill Explanations & Examples</h3>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                ${studentGlossarySkills.map((item) => `
+                  <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-100">
+                    <h4 class="font-bold text-slate-800 mb-1">${item.name}</h4>
+                    <p class="text-sm text-slate-600 mb-2 leading-relaxed">${item.info.desc}</p>
+                    <div class="text-xs font-medium text-slate-500">
+                      <span class="text-blue-500 uppercase tracking-wide mr-1.5 font-bold">Ex:</span>
+                      ${item.info.ex}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    };
+
+    const allReportsHTML = filteredStudents.map((student, idx) =>
+      generateStudentReport(student, idx === 0)
+    ).join('');
+
+    const filterLabel = filterTeacher === 'All' ? 'All Students' : `Teacher: ${filterTeacher}`;
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Progress Reports - ${filterLabel}</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+          @media print {
+            body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .page-break { page-break-before: always; }
+          }
+          body { font-family: system-ui, -apple-system, sans-serif; padding: 20px; background: white; }
+        </style>
+      </head>
+      <body>
+        <div class="max-w-4xl mx-auto">
+          ${allReportsHTML}
+        </div>
+        <script>
+          setTimeout(() => { window.print(); window.close(); }, 1000);
+        </script>
+      </body>
+      </html>
+    `);
+    printWindow.document.close();
+  };
 
   // --- AUTHENTICATION LOGIC ---
   const handleLogin = (e) => {
@@ -232,8 +525,19 @@ const App = () => {
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-slate-200">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 px-2">
-            Students ({filteredStudents.length})
+          <div className="flex items-center justify-between mb-3 px-2">
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              Students ({filteredStudents.length})
+            </div>
+            <button
+              onClick={handlePrintAll}
+              disabled={filteredStudents.length === 0}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              title={`Print all ${filteredStudents.length} reports`}
+            >
+              <Files size={14} />
+              Print All
+            </button>
           </div>
           <div className="space-y-1">
             {filteredStudents.map(student => (
@@ -282,6 +586,19 @@ const App = () => {
           </div>
         ) : (
           <div className="max-w-5xl mx-auto p-8 animate-in slide-in-from-right-4 duration-500">
+            {/* Action Buttons */}
+            <div className="flex justify-end gap-3 mb-4">
+              <button
+                onClick={handlePrint}
+                className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm"
+              >
+                <Printer size={18} />
+                <span className="text-sm font-medium">Print Report</span>
+              </button>
+            </div>
+
+            {/* Report Content - This is what gets printed/exported */}
+            <div ref={reportRef}>
             {/* Header */}
             <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/60 mb-8 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-32 bg-blue-50 rounded-full mix-blend-multiply filter blur-3xl opacity-50 -translate-y-1/2 translate-x-1/4"></div>
@@ -315,6 +632,52 @@ const App = () => {
                     <div className="text-sm font-medium text-slate-500">Total Skills</div>
                     <div className="text-2xl font-bold text-slate-800">
                       {Object.values(selectedStudent.levels).reduce((acc, lvl) => acc + lvl.skills.length, 0)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* About This Progress Report Section */}
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/60 mb-8">
+              <h3 className="text-xl font-bold text-slate-800 mb-6">About This Progress Report</h3>
+
+              <div className="space-y-6">
+                <div>
+                  <h4 className="font-bold text-slate-700 mb-2">Program Overview</h4>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Your child participates in <strong>S.P.I.R.E.</strong> (Specialized Program Individualizing Reading Excellence), an intensive, multisensory reading intervention. This research-based program follows the "Science of Reading" to build strong literacy foundations. Instruction is explicit and systematic, teaching skills in a specific order from simple to complex. Our sessions follow a 10-step lesson plan targeting phonological awareness, phonics, fluency, vocabulary, and comprehension.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="font-bold text-slate-700 mb-2">Assessment Measures</h4>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-3">
+                    This report tracks mastery of specific reading concepts through two methods:
+                  </p>
+                  <ol className="list-decimal list-inside text-sm text-slate-600 space-y-2 ml-2">
+                    <li><strong>Pre- and Post-Tests:</strong> Comprehensive assessments measuring growth over time across multiple skills.</li>
+                    <li><strong>Skill Concept Assessments:</strong> Frequent checks after teaching specific concepts (like a vowel sound) to ensure mastery before advancing.</li>
+                  </ol>
+                </div>
+
+                <div>
+                  <h4 className="font-bold text-slate-700 mb-2">Performance Benchmarks</h4>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-3">
+                    The "Average of Skill Concept Assessments" indicates current mastery levels for taught concepts.
+                  </p>
+                  <div className="space-y-2 ml-2">
+                    <div className="flex items-start gap-2">
+                      <span className="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded">80-100%</span>
+                      <span className="text-sm text-slate-600"><strong>Meeting Expectations</strong> (Demonstrates strong understanding; can apply concepts independently)</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <span className="inline-block px-2 py-0.5 bg-orange-100 text-orange-700 text-xs font-bold rounded">60-79%</span>
+                      <span className="text-sm text-slate-600"><strong>Partially Meeting Expectations</strong> (Developing understanding; needs additional practice to apply concepts consistently)</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <span className="inline-block px-2 py-0.5 bg-red-100 text-red-700 text-xs font-bold rounded">0-59%</span>
+                      <span className="text-sm text-slate-600"><strong>Not Meeting Expectations</strong> (Has not yet demonstrated mastery; requires continued intensive intervention)</span>
                     </div>
                   </div>
                 </div>
@@ -412,7 +775,7 @@ const App = () => {
               <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 mb-12">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
-                    <BookText size={20} />
+                    <Book size={20} />
                   </div>
                   <h3 className="text-xl font-bold text-slate-800">Skill Explanations & Examples</h3>
                 </div>
@@ -422,7 +785,7 @@ const App = () => {
                       <h4 className="font-bold text-slate-800 mb-1">{item.name}</h4>
                       <p className="text-sm text-slate-600 mb-2 leading-relaxed">{item.info.desc}</p>
                       <div className="text-xs font-medium text-slate-500">
-                        <span className="text-blue-500 uppercase tracking-wide mr-1.5 font-bold">Ex:</span> 
+                        <span className="text-blue-500 uppercase tracking-wide mr-1.5 font-bold">Ex:</span>
                         {item.info.ex}
                       </div>
                     </div>
@@ -430,6 +793,7 @@ const App = () => {
                 </div>
               </div>
             )}
+            </div>
           </div>
         )}
       </div>
